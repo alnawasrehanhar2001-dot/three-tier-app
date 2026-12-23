@@ -1,4 +1,4 @@
-package com.example.taskapp.common;
+package com.example.timecapsule.common;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

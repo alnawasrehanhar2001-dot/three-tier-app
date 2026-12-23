@@ -1,10 +1,9 @@
-package com.example.taskapp.common;
+package com.example.timecapsule.common;
 
-import com.example.taskapp.task.TaskNotFoundException;
+import com.example.timecapsule.capsule.CapsuleNotFoundException;
+import com.example.timecapsule.capsule.CapsuleSealedException;
 import java.util.Map;
 import java.util.TreeMap;
-import org.springframework.data.core.PropertyReferenceException;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -20,22 +19,14 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(TaskNotFoundException.class)
-    ProblemDetail notFound(TaskNotFoundException e) {
+    @ExceptionHandler(CapsuleNotFoundException.class)
+    ProblemDetail notFound(CapsuleNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    @ExceptionHandler(OptimisticLockingFailureException.class)
-    ProblemDetail conflict(OptimisticLockingFailureException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "The task was changed by another request; reload it and try again");
-    }
-
-    /** Unknown property in the {@code sort} parameter. */
-    @ExceptionHandler(PropertyReferenceException.class)
-    ProblemDetail badSort(PropertyReferenceException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                "Unknown sort property: " + e.getPropertyName());
+    @ExceptionHandler(CapsuleSealedException.class)
+    ProblemDetail sealed(CapsuleSealedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @Override

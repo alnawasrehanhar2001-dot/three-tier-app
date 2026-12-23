@@ -1,4 +1,12 @@
-# Three-tier task app
+# Time Capsule
+
+Write a message, choose when it opens, and nobody can read it until then. Once a
+capsule opens, anyone can read it and send it a heart.
+
+The backend enforces the lock: a sealed message is never sent to the browser.
+It is stored unencrypted, so whoever runs the database can read it.
+
+The app has three tiers, each in its own container:
 
 | Tier | Service | Technology |
 |---|---|---|
@@ -47,13 +55,13 @@ managed database.
 
 | Method | Path | |
 |---|---|---|
-| GET | `/api/tasks?page=0&size=20&sort=id,desc` | List |
-| GET | `/api/tasks/{id}` | Read |
-| POST | `/api/tasks` | Create |
-| PUT | `/api/tasks/{id}` | Replace |
-| DELETE | `/api/tasks/{id}` | Delete |
+| GET | `/api/capsules?page=0&size=12` | List, newest first |
+| GET | `/api/capsules/{id}` | Read; `message` is null while sealed |
+| POST | `/api/capsules` | Seal a new capsule |
+| POST | `/api/capsules/{id}/hearts` | Send a heart to an open capsule |
 
-Body: `{"title": "...", "description": "...", "completed": false}`; only `title` is required.
+Body: `{"title": "...", "message": "...", "opensAt": "2030-01-01T00:00:00Z"}`.
+Titles can have 200 characters and messages 10,000. Capsules cannot be edited or deleted.
 There is no authentication. Add it, and HTTPS, before exposing the app publicly.
 
 ## HTTPS
@@ -79,4 +87,4 @@ cd backend && mvn verify
 docker compose down
 ```
 
-Data is kept in the `mysql-data` volume. Adding `-v` deletes it.
+Data is kept in the `capsule-data` volume. Adding `-v` deletes it.

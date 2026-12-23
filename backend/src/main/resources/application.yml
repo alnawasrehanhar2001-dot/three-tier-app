@@ -1,12 +1,12 @@
 spring:
   application:
-    name: taskapp
+    name: timecapsule
   threads:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:taskapp}?connectionTimeZone=UTC
-    username: ${DB_USER:taskapp}
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:timecapsule}?connectionTimeZone=UTC
+    username: ${DB_USER:timecapsule}
     password: ${DB_PASSWORD:}
     hikari:
       # Per replica: replicas x pool size must stay below MySQL max_connections (151).

@@ -22,8 +22,8 @@ services:
     build: ./backend
     environment:
       DB_HOST: db
-      DB_NAME: ${MYSQL_DATABASE:-taskapp}
-      DB_USER: ${MYSQL_USER:-taskapp}
+      DB_NAME: ${MYSQL_DATABASE:-timecapsule}
+      DB_USER: ${MYSQL_USER:-timecapsule}
       DB_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env first}
       DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
     networks: [web, data]
@@ -48,12 +48,12 @@ services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-taskapp}
-      MYSQL_USER: ${MYSQL_USER:-taskapp}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-timecapsule}
+      MYSQL_USER: ${MYSQL_USER:-timecapsule}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env first}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env first}
     volumes:
-      - mysql-data:/var/lib/mysql
+      - capsule-data:/var/lib/mysql
     networks: [data]
     healthcheck:
       # Over TCP: the temporary server used during first-time setup has no TCP port.
@@ -71,4 +71,4 @@ networks:
     internal: true
 
 volumes:
-  mysql-data:
+  capsule-data:

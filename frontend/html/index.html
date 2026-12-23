@@ -3,27 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tasks</title>
-  <link rel="icon" href="data:,">
+  <title>Time Capsule</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <h1>Time Capsule</h1>
+    <p>Write something today. Nobody can read it until the moment you choose.</p>
+  </header>
+
   <main>
-    <h1>Tasks</h1>
-    <form id="new-task">
-      <input id="title" aria-label="Task title" placeholder="What needs doing?" maxlength="200" required>
-      <button>Add</button>
+    <form id="new-capsule">
+      <label for="title">Title <small>everyone can see this now</small></label>
+      <input id="title" placeholder="Example: A letter to myself in 2030" required>
+
+      <label for="message">Secret message <small>hidden until it opens</small></label>
+      <textarea id="message" rows="6" placeholder="Example: I hope you finally learned to play the guitar!" required></textarea>
+
+      <label for="opens-at">Opens on</label>
+      <input id="opens-at" type="datetime-local" required>
+      <div class="quick">
+        <button type="button" data-minutes="1">In 1 minute</button>
+        <button type="button" data-minutes="1440">Tomorrow</button>
+        <button type="button" data-minutes="525600">In 1 year</button>
+      </div>
+
+      <p id="error" role="alert" hidden></p>
+      <button class="seal">Seal the capsule</button>
+      <p class="note">A sealed capsule can't be changed or deleted.</p>
     </form>
-    <p id="error" role="alert" hidden></p>
-    <ul id="tasks"></ul>
-    <p id="empty" hidden>No tasks yet.</p>
-    <nav>
-      <button id="prev" type="button">Previous</button>
-      <span id="page"></span>
-      <button id="next" type="button">Next</button>
-    </nav>
-    <footer>Last response served by <code id="instance">–</code></footer>
+
+    <section aria-label="Capsules">
+      <p id="empty" hidden>No capsules yet. Yours could be the first.</p>
+      <ul id="capsules"></ul>
+      <nav id="pages" hidden>
+        <button id="prev" type="button">Newer</button>
+        <span id="page"></span>
+        <button id="next" type="button">Older</button>
+      </nav>
+    </section>
   </main>
+
+  <footer>Last response served by <code id="instance">–</code></footer>
   <script src="app.js"></script>
 </body>
 </html>
