@@ -1,0 +1,74 @@
+name: three-tier-app
+
+services:
+  # Tier 1: Caddy, static UI, reverse proxy and load balancer. The only published port.
+  frontend:
+    build: ./frontend
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  # Tier 2: stateless API. No container_name or host port, so it can be scaled.
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE:-taskapp}
+      DB_USER: ${MYSQL_USER:-taskapp}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env first}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+    networks: [web, data]
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      replicas: ${BACKEND_REPLICAS:-2}
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # Tier 3: database, reachable only from the backend.
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-taskapp}
+      MYSQL_USER: ${MYSQL_USER:-taskapp}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      # Over TCP: the temporary server used during first-time setup has no TCP port.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  mysql-data:

@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: taskapp
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:taskapp}?connectionTimeZone=UTC
+    username: ${DB_USER:taskapp}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # Per replica: replicas x pool size must stay below MySQL max_connections (151).
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # the schema is owned by Flyway
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
