@@ -1,11 +1,13 @@
 name: three-tier-app
 
 services:
-  # Tier 1: Caddy, static UI, reverse proxy and load balancer. The only published port.
+  # Tier 1: Caddy, static UI, reverse proxy and load balancer. The only tier with published ports.
   frontend:
     build: ./frontend
     ports:
       - "${HTTP_PORT:-8080}:8080"
+      # Caddy's admin API has no password: keep 127.0.0.1 so only this computer can use it.
+      - "127.0.0.1:2019:2019"
     networks: [web]
     depends_on:
       backend:

@@ -1,6 +1,6 @@
 {
-	# Reachable only from inside this container; do not publish port 2019.
-	admin localhost:2019
+	# No password. compose.yaml publishes this port to your own computer only.
+	admin 0.0.0.0:2019
 	# Loaded settings are also saved to /config/caddy/autosave.json, which is on by default.
 	# Plain HTTP. For HTTPS, see "HTTPS" in the README.
 	auto_https off

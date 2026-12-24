@@ -14,7 +14,7 @@ The app has three tiers, each in its own container:
 | Application | `backend` | Spring Boot 4 on Java 21, stateless REST API |
 | Data | `db` | MySQL 8.4 LTS, schema managed by Flyway |
 
-Only `frontend` publishes a port. `db` sits on an internal network that only `backend` can reach.
+Only `frontend` publishes ports. `db` sits on an internal network that only `backend` can reach.
 
 ## Run
 
@@ -66,19 +66,23 @@ There is no authentication. Add it, and HTTPS, before exposing the app publicly.
 
 ## Change Caddy's settings without a restart
 
-After editing `frontend/Caddyfile`, copy it into the running container and reload:
+Show the running settings:
 
 ```bash
-docker compose cp frontend/Caddyfile frontend:/etc/caddy/Caddyfile
+curl http://localhost:2019/config/
 ```
 
+Load `frontend/Caddyfile` after editing it:
+
 ```bash
-docker compose exec frontend caddy reload --config /etc/caddy/Caddyfile
+curl -H "Content-Type: text/caddyfile" --data-binary @frontend/Caddyfile http://localhost:2019/load
 ```
 
 Rebuild with `docker compose up -d --build frontend` to make the change permanent.
-Caddy's admin API listens on port 2019 inside the container only. It has no
-password, so never publish that port.
+
+The admin API has no password. `compose.yaml` publishes it on 127.0.0.1, so only
+your own computer can use it; the backend containers can reach it too. On a real
+server, remove that port and set `admin localhost:2019` in the Caddyfile.
 
 ## HTTPS
 
