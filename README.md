@@ -64,6 +64,22 @@ Body: `{"title": "...", "message": "...", "opensAt": "2030-01-01T00:00:00Z"}`.
 Titles can have 200 characters and messages 10,000. Capsules cannot be edited or deleted.
 There is no authentication. Add it, and HTTPS, before exposing the app publicly.
 
+## Change Caddy's settings without a restart
+
+After editing `frontend/Caddyfile`, copy it into the running container and reload:
+
+```bash
+docker compose cp frontend/Caddyfile frontend:/etc/caddy/Caddyfile
+```
+
+```bash
+docker compose exec frontend caddy reload --config /etc/caddy/Caddyfile
+```
+
+Rebuild with `docker compose up -d --build frontend` to make the change permanent.
+Caddy's admin API listens on port 2019 inside the container only. It has no
+password, so never publish that port.
+
 ## HTTPS
 
 The app serves plain HTTP. Caddy can obtain and renew certificates itself once

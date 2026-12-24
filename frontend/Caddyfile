@@ -1,6 +1,7 @@
 {
-	admin off
-	persist_config off
+	# Reachable only from inside this container; do not publish port 2019.
+	admin localhost:2019
+	# Loaded settings are also saved to /config/caddy/autosave.json, which is on by default.
 	# Plain HTTP. For HTTPS, see "HTTPS" in the README.
 	auto_https off
 }
